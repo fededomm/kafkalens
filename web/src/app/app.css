@@ -1,4 +1,4 @@
-.shell { display: grid; grid-template-columns: 248px 1fr; height: 100vh; }
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; }
 .side {
   display: flex; flex-direction: column; gap: 14px; padding: 16px 12px;
   background: var(--bg-elev); border-right: 1px solid var(--border); overflow: auto;

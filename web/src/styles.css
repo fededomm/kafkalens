@@ -27,6 +27,7 @@
   --ok-soft: rgb(74 222 128 / 0.12);
   --warn-soft: rgb(251 191 36 / 0.12);
   --err-soft: rgb(248 113 113 / 0.12);
+  --err-ink: #2a0808; /* text on a solid --err fill: white on #f87171 is 2.8:1 */
   --info-soft: rgb(96 165 250 / 0.12);
 
   --j-key: #7dd3fc;
@@ -60,6 +61,7 @@
   --ok: #15803d;
   --warn: #b45309;
   --err: #dc2626;
+  --err-ink: #ffffff;
   --info: #2563eb;
   --j-key: #0369a1;
   --j-str: #15803d;
@@ -100,7 +102,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 /* ---------- layout helpers ---------- */
-.page { padding: 28px 32px 48px; max-width: 1480px; margin: 0 auto; display: grid; gap: 20px; }
+.page { padding: 28px 32px 48px; max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .page-head .sub { color: var(--text-2); margin-top: 4px; }
 .row { display: flex; align-items: center; gap: 8px; }
@@ -142,7 +144,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .btn.primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
 .btn.danger { color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, var(--border)); background: transparent; }
 .btn.danger:hover:not(:disabled) { background: var(--err-soft); }
-.btn.danger.solid { background: var(--err); color: #fff; border-color: var(--err); }
+.btn.danger.solid { background: var(--err); color: var(--err-ink); border-color: var(--err); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
 .btn.ghost:hover:not(:disabled) { background: var(--hover); color: var(--text); }
 .btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
@@ -217,7 +219,9 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 
 .t tbody tr:hover .row-act, .t .row-act:focus-visible { opacity: 1; }
 .lag-on { font-weight: 600; color: var(--text); }
 .lag-hot { color: var(--warn); font-weight: 600; }
-.t td.name { font-weight: 500; }
+.t td.name { font-weight: 500; min-width: 20ch; overflow-wrap: anywhere; } /* long topic/group names wrap instead of pushing columns off-screen */
+.t td.name a { color: var(--text); } /* a list of names is the content, not a wall of links: accent only on hover/focus */
+.t td.name a:hover, .t td.name a:focus-visible { color: var(--accent); }
 .t td.trunc { max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- badges ---------- */

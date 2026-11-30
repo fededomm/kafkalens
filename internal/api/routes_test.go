@@ -169,3 +169,54 @@ func TestTruncateTopic(t *testing.T) {
 	empty(a)
 	empty(b)
 }
+
+// Needs a broker on localhost:9092 (`make kafka`); skipped otherwise. The reset preview must return
+// the offsets a real reset would commit, and commit nothing.
+func TestResetDryRun(t *testing.T) {
+	if c, err := net.DialTimeout("tcp", "localhost:9092", time.Second); err != nil {
+		t.Skip("no local kafka")
+	} else {
+		c.Close()
+	}
+	ctx := context.Background()
+	st, _ := store.OpenStore(filepath.Join(t.TempDir(), "clusters.json"))
+	cl, _ := st.Save(store.Cluster{Name: "local", Brokers: []string{"localhost:9092"}})
+	pool := kafka.NewPool()
+	adm, err := pool.Admin(cl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := New(st, pool, "test", &mcpserver.Gate{})
+	topic := fmt.Sprintf("kafkalens-test-%d", time.Now().UnixNano())
+	group := topic + "-g"
+	if _, err := adm.CreateTopic(ctx, 2, 1, nil, topic); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { adm.DeleteGroup(context.Background(), group); adm.DeleteTopic(context.Background(), topic) })
+	k, _ := kgo.NewClient(kgo.SeedBrokers(cl.Brokers...), kgo.DefaultProduceTopic(topic), kgo.RecordPartitioner(kgo.ManualPartitioner()))
+	defer k.Close()
+	for i := range 6 {
+		if err := k.ProduceSync(ctx, &kgo.Record{Partition: int32(i % 2), Value: []byte("v")}).FirstErr(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	offs := kadm.Offsets{}
+	offs.Add(kadm.Offset{Topic: topic, Partition: 0, At: 3, LeaderEpoch: -1})
+	offs.Add(kadm.Offset{Topic: topic, Partition: 1, At: 3, LeaderEpoch: -1})
+	if err := adm.CommitAllOffsets(ctx, group, offs); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("POST", "/c/"+cl.ID+"/groups/"+group+"/reset",
+		strings.NewReader(fmt.Sprintf(`{"topic":%q,"to":"earliest","dryRun":true}`, topic))))
+	if want := `[{"partition":0,"offset":0},{"partition":1,"offset":0}]`; rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != want {
+		t.Fatalf("dry run: %d %s, want %s", rec.Code, rec.Body.String(), want)
+	}
+	got, err := adm.FetchOffsets(ctx, group)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o, _ := got.Lookup(topic, 0); o.At != 3 {
+		t.Errorf("dry run committed: partition 0 at %d, want 3", o.At)
+	}
+}

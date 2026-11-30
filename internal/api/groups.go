@@ -148,6 +148,7 @@ func (a *API) resetGroup(r *http.Request, c cctx) (any, error) {
 		Timestamp int64  `json:"timestamp"`
 		Offset    int64  `json:"offset"`
 		Partition *int32 `json:"partition"` // nil = all partitions
+		DryRun    bool   `json:"dryRun"`    // compute the new offsets without committing them (the UI's preview)
 	}
 	if err := decode(r, &req); err != nil {
 		return nil, err
@@ -160,7 +161,7 @@ func (a *API) resetGroup(r *http.Request, c cctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if st := dg[group].State; st != "Empty" && st != "Dead" && st != "" {
+	if st := dg[group].State; !req.DryRun && st != "Empty" && st != "Dead" && st != "" {
 		return nil, httpErr{http.StatusConflict, "stop all consumers first: group is " + st}
 	}
 	var listed kadm.ListedOffsets
@@ -199,6 +200,17 @@ func (a *API) resetGroup(r *http.Request, c cctx) (any, error) {
 	}
 	if len(offs[req.Topic]) == 0 {
 		return nil, bad("no partitions matched")
+	}
+	if req.DryRun {
+		type target struct {
+			Partition int32 `json:"partition"`
+			Offset    int64 `json:"offset"`
+		}
+		out := []target{}
+		for _, o := range offs.Sorted() {
+			out = append(out, target{o.Partition, o.At})
+		}
+		return out, nil
 	}
 	return nil, c.adm.CommitAllOffsets(ctx, group, offs)
 }

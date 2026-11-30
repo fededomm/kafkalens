@@ -89,46 +89,77 @@ import { Icon } from '../icon';
   </section>
 </div>
 
-<dialog #resetDlg class="dlg">
+<dialog #resetDlg class="dlg wide">
   <form #rf="ngForm" (ngSubmit)="reset()">
     <div class="dlg-head">
-      <div><h2>Reset offsets</h2><p>The group must have no active members. Consumers resume from the new position on restart.</p></div>
+      <div><h2>Reset offsets</h2><p>Moves where <b class="mono">{{ group() }}</b> resumes reading. Consumers pick up the new position when they restart.</p></div>
       <button type="button" class="btn ghost icon sm" (click)="resetDlg.close()" aria-label="Close"><app-icon name="x" /></button>
     </div>
     <div class="dlg-body">
-      @if ((d()?.members?.length ?? 0) > 0) {
-        <div class="alert warn"><app-icon name="alert" /> {{ d()?.members?.length }} consumer(s) are still connected — stop them first.</div>
+      @if (connected(); as n) {
+        <div class="alert warn"><app-icon name="alert" /> {{ n === 1 ? '1 consumer is' : n + ' consumers are' }} still connected. Stop {{ n === 1 ? 'it' : 'them' }} to reset; the preview shows what would change.</div>
       }
       <div class="form-grid">
-        <label class="field"><span>Topic</span>
-          <select class="input" name="topic" [(ngModel)]="rs.topic" (ngModelChange)="rs.partition = null">
+        <label class="field full"><span>Topic</span>
+          <select class="input mono" name="topic" [(ngModel)]="rs.topic" (ngModelChange)="rs.partition = null; schedulePreview()">
             @for (t of byTopic(); track t.topic) { <option [value]="t.topic">{{ t.topic }}</option> }
           </select>
         </label>
         <label class="field"><span>Partition</span>
-          <select class="input" name="part" [(ngModel)]="rs.partition">
+          <select class="input" name="part" [(ngModel)]="rs.partition" (ngModelChange)="schedulePreview()">
             <option [ngValue]="null">All partitions</option>
             @for (p of partsOf(rs.topic); track p) { <option [ngValue]="p">Partition {{ p }}</option> }
           </select>
         </label>
-        <div class="field full"><span>Move to</span>
+        <div class="field"><span>Move to</span>
           <div class="seg">
             @for (o of targets; track o.v) {
-              <button type="button" [attr.aria-pressed]="rs.to === o.v" [class.on]="rs.to === o.v" (click)="rs.to = o.v">{{ o.l }}</button>
+              <button type="button" [attr.aria-pressed]="rs.to === o.v" [class.on]="rs.to === o.v" (click)="rs.to = o.v; schedulePreview()">{{ o.l }}</button>
             }
           </div>
         </div>
         @if (rs.to === 'offset') {
-          <label class="field full"><span>Offset</span><input class="input mono" type="number" min="0" required name="off" [(ngModel)]="rs.offset" /></label>
+          <label class="field full"><span>Offset</span><input class="input mono" type="number" min="0" required name="off" [(ngModel)]="rs.offset" (ngModelChange)="schedulePreview()" />
+            <small class="dim">Clamped to each partition's first and last offset.</small></label>
         }
         @if (rs.to === 'timestamp') {
-          <div class="field full"><span>Date & time</span><app-datetime name="ts" label="Date & time" [(ngModel)]="rs.time" /></div>
+          <div class="field full"><span>Date & time</span><app-datetime name="ts" label="Date & time" [(ngModel)]="rs.time" (ngModelChange)="schedulePreview()" />
+            <small class="dim">Each partition moves to its first message at or after this time.</small></div>
+        }
+      </div>
+
+      <div class="preview" aria-live="polite">
+        <div class="preview-head"><h3>Preview</h3>
+          @if (preview()) { <span class="dim small">lag after reset <b class="lag-after" [class.lag-hot]="lagAfter() > 1000">{{ lagAfter() | num }}</b></span> }
+        </div>
+        @if (previewErr(); as e) {
+          <div class="alert err"><app-icon name="alert" /> {{ e }}</div>
+        } @else if (preview(); as pv) {
+          <div class="table-wrap preview-table">
+            <table class="t">
+              <thead><tr><th>Partition</th><th class="num">Committed now</th><th class="num">After reset</th><th class="num">Lag after</th></tr></thead>
+              <tbody>
+                @for (r of pv; track r.partition) {
+                  <tr>
+                    <td class="mono">{{ r.partition }}</td>
+                    <td class="num mono dim">{{ r.committed | num }}</td>
+                    <td class="num mono" [class.moved]="r.to !== r.committed">{{ r.to | num }}</td>
+                    <td class="num" [class.dim]="r.end - r.to === 0" [class.lag-on]="r.end - r.to > 0">{{ r.end - r.to | num }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="dim small">{{ previewHint() }}</p>
         }
       </div>
     </div>
     <div class="dlg-foot">
       <button type="button" class="btn ghost" (click)="resetDlg.close()">Cancel</button>
-      <button class="btn primary" [disabled]="busy() || (rs.to === 'offset' && rf.invalid) || (rs.to === 'timestamp' && !rs.time) || (d()?.members?.length ?? 0) > 0">@if (busy()) { <span class="spin"></span> } Reset</button>
+      <button class="btn danger solid" [disabled]="busy() || !preview() || (rs.to === 'offset' && rf.invalid) || (rs.to === 'timestamp' && !rs.time) || connected() > 0">
+        @if (busy()) { <span class="spin"></span> } {{ resetLabel() }}
+      </button>
     </div>
   </form>
 </dialog>
@@ -137,6 +168,13 @@ import { Icon } from '../icon';
 .part { width: 90px; }
 .bar { max-width: 200px; }
 .member { max-width: 260px; }
+.preview { display: grid; gap: 8px; }
+.preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.preview-table { max-height: 240px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.preview-table .t th { background: var(--surface-2); }
+.moved { color: var(--text); font-weight: 600; }
+.lag-after { color: var(--text); }
+.field small { font-size: 12px; }
 `,
 })
 export class GroupPage {
@@ -172,6 +210,13 @@ export class GroupPage {
     { v: 'earliest', l: 'Earliest' }, { v: 'latest', l: 'Latest' }, { v: 'timestamp', l: 'Time' }, { v: 'offset', l: 'Offset' },
   ];
   protected rs = { topic: '', partition: null as number | null, to: 'earliest', offset: 0, time: '' };
+  protected readonly connected = computed(() => this.d()?.members?.length ?? 0);
+  /** What a reset with the current choices would commit, from the server's dry run; null while unknown. */
+  protected readonly preview = signal<{ partition: number; committed: number; end: number; to: number }[] | null>(null);
+  protected readonly previewErr = signal('');
+  protected readonly lagAfter = computed(() => (this.preview() ?? []).reduce((s, r) => s + Math.max(r.end - r.to, 0), 0));
+  private previewSeq = 0;
+  private previewTimer?: ReturnType<typeof setTimeout>;
   protected cls = stateClass;
 
   constructor() {
@@ -189,25 +234,72 @@ export class GroupPage {
   openReset() {
     this.rs = { topic: this.byTopic()[0]?.topic ?? '', partition: null, to: 'earliest', offset: 0, time: '' };
     this.resetDlg().nativeElement.showModal();
+    this.schedulePreview();
+  }
+
+  private resetBody(dryRun: boolean) {
+    return {
+      topic: this.rs.topic, to: this.rs.to, partition: this.rs.partition, offset: this.rs.offset,
+      timestamp: this.rs.time ? new Date(this.rs.time).getTime() : 0, dryRun,
+    };
+  }
+
+  /** Debounced: runs after ngModel has written the new value, and once per burst of typing. */
+  schedulePreview() {
+    this.preview.set(null);
+    this.previewErr.set('');
+    clearTimeout(this.previewTimer);
+    this.previewTimer = setTimeout(() => this.loadPreview(), 150);
+  }
+
+  private async loadPreview() {
+    const seq = ++this.previewSeq;
+    if (!this.rs.topic || (this.rs.to === 'offset' && !(this.rs.offset >= 0)) || (this.rs.to === 'timestamp' && !this.rs.time)) return;
+    const parts = this.byTopic().find((t) => t.topic === this.rs.topic)?.parts ?? [];
+    try {
+      const r = await this.api.post<{ partition: number; offset: number }[]>(`/c/${this.id()}/groups/${Api.seg(this.group())}/reset`, this.resetBody(true));
+      if (seq !== this.previewSeq) return; // a newer choice is in flight
+      this.preview.set(r.map((o) => {
+        const p = parts.find((x) => x.partition === o.partition);
+        return { partition: o.partition, committed: p?.committed ?? -1, end: p?.end ?? -1, to: o.offset };
+      }));
+    } catch (e) {
+      if (seq === this.previewSeq) this.previewErr.set(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  protected previewHint() {
+    if (this.rs.to === 'offset' && !(this.rs.offset >= 0)) return 'Enter an offset to see the new positions.';
+    if (this.rs.to === 'timestamp' && !this.rs.time) return 'Pick a date and time to see the new positions.';
+    return 'Computing the new positions…';
+  }
+
+  private where() {
+    return this.rs.to === 'offset' ? `offset ${this.rs.offset}` : this.rs.to === 'timestamp' ? 'the chosen time' : this.rs.to;
+  }
+
+  protected resetLabel() {
+    const n = this.preview()?.length ?? (this.rs.partition === null ? this.partsOf(this.rs.topic).length : 1);
+    return `Reset ${n === 1 ? '1 partition' : n + ' partitions'} to ${this.where()}`;
   }
 
   reset() {
+    const n = this.preview()?.length ?? 0;
+    const lag = this.lagAfter();
     return this.toasts.guard(async () => {
-      await this.api.post(`/c/${this.id()}/groups/${Api.seg(this.group())}/reset`, {
-        topic: this.rs.topic, to: this.rs.to, partition: this.rs.partition, offset: this.rs.offset,
-        timestamp: this.rs.time ? new Date(this.rs.time).getTime() : 0,
-      });
+      await this.api.post(`/c/${this.id()}/groups/${Api.seg(this.group())}/reset`, this.resetBody(false));
       this.resetDlg().nativeElement.close();
-      this.toasts.ok('Offsets reset');
+      this.toasts.ok(`${this.rs.topic}: ${n === 1 ? '1 partition' : n + ' partitions'} moved to ${this.where()}, lag ${lag.toLocaleString()}`);
       this.res.reload();
     }, this.busy);
   }
 
   async remove() {
-    if (!(await this.confirm.ask('Delete consumer group', `Delete consumer group "${this.group()}"? Its committed offsets are lost.`, 'Delete group'))) return;
+    const text = `This deletes the group and its committed offsets. A consumer that joins with this group ID again starts from its auto.offset.reset position.`;
+    if (!(await this.confirm.ask('Delete consumer group', text, 'Delete group', this.group()))) return;
     await this.toasts.guard(async () => {
       await this.api.del(`/c/${this.id()}/groups/${Api.seg(this.group())}`);
-      this.toasts.ok(`Deleted ${this.group()}`);
+      this.toasts.ok(`Deleted consumer group ${this.group()}`);
       this.router.navigate(['/c', this.id(), 'groups']);
     });
   }

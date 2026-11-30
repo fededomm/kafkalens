@@ -42,11 +42,11 @@ import { Icon } from '../icon';
         <tbody>
           @for (g of visible(); track g.group) {
             <tr class="clickable" (click)="open(g)">
-              <td class="name nowrap"><a [routerLink]="['/c', id(), 'groups', g.group]" (click)="$event.stopPropagation()">{{ g.group }}</a></td>
+              <td class="name"><a [routerLink]="['/c', id(), 'groups', g.group]" (click)="$event.stopPropagation()">{{ g.group }}</a></td>
               <td>@if (g.error) { <span class="badge err" [title]="g.error">Error</span> } @else { <span class="badge {{ cls(g.state) }}"><span class="dot"></span>{{ g.state || 'Unknown' }}</span> }</td>
               <td class="num">{{ g.members }}</td>
-              <td><div class="chips">
-                @for (t of g.topics.slice(0, 3); track t) { <span class="badge mono">{{ t }}</span> }
+              <td><div class="chips stack">
+                @for (t of g.topics.slice(0, 3); track t) { <span class="badge mono topic-chip" [title]="t">{{ t }}</span> }
                 @if (g.topics.length > 3) { <span class="dim">+{{ g.topics.length - 3 }}</span> }
               </div></td>
               <td class="num" [class.dim]="g.lag === 0" [class.lag-on]="g.lag > 0" [class.lag-hot]="g.lag > 1000">{{ g.lag | num }}</td>
@@ -67,6 +67,9 @@ import { Icon } from '../icon';
 `,
   styles: `
 .grow { flex: 1; max-width: 420px; }
+/* long topic names must not widen the table: cut them, full name on hover */
+.chips.stack { flex-direction: column; align-items: flex-start; } /* one chip per line: keeps the column's width to one chip */
+.topic-chip { display: inline-block; max-width: min(36ch, 20vw); overflow: hidden; text-overflow: ellipsis; line-height: 18px; }
 `,
 })
 export class GroupsPage {

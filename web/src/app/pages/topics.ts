@@ -223,7 +223,7 @@ const PAGE = 200;
   styles: `
 .grow { flex: 1; max-width: 420px; }
 .sm-badge { margin-left: 8px; height: 18px; font-size: 10.5px; }
-.acts, .fav, .sel { width: 1%; }
+.acts, .fav, .sel { width: 1%; white-space: nowrap; } /* row actions side by side: stacked they doubled every row's height */
 td.fav, .sel { padding-right: 0; }
 .healthy { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
 .healthy .dot { color: var(--ok); }
