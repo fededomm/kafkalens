@@ -41,7 +41,7 @@ Single-binary, zero-setup distribution is a fact of the product but not the emph
 - **Topic admin:** partitions (leader/replicas/ISR/offsets), add partitions, edit/reset configs, consumers with lag.
 - **Consumer groups:** state, members, lag per topic/partition, auto-refresh, reset offsets, delete.
 - **MCP server:** on by default, toggled from the sidebar, which also copies endpoint, token and the `claude mcp add` command.
-- Dark and light themes; dark is the default.
+- Light and dark themes; light is the default (since the Market Tables restyle).
 - **UI language: English only.** No i18n planned.
 - The topic page fits the window (lists scroll inside their cards) above 1100 px; below that it stacks and the page scrolls.
 

@@ -37,7 +37,7 @@ import { ConfigTable } from './config-table';
     </a>
     <div class="card stat">
       <span class="label">Under-replicated</span>
-      <span class="value" [class.warn]="(data()?.underReplicated ?? 0) > 0" [class.ok]="data()?.underReplicated === 0">{{ data()?.underReplicated | num }}</span>
+      <span class="value" [class.err]="(data()?.underReplicated ?? 0) > 0" [class.ok]="data()?.underReplicated === 0">{{ data()?.underReplicated | num }}</span>
     </div>
     <div class="card stat">
       <span class="label">Offline partitions</span>

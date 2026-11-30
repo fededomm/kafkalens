@@ -1,4 +1,4 @@
-import { afterRenderEffect, Component, computed, effect, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, computed, effect, ElementRef, HostListener, inject, resource, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,10 +26,21 @@ export class App {
     { initialValue: this.router.url },
   );
   protected readonly clusterId = computed(() => /^\/c\/([^/]+)/.exec(this.url())?.[1] ?? null);
+  /** Topic and group counts beside the nav items, from the same cheap name lists the palette uses. */
+  protected readonly navCounts = resource({
+    params: () => this.clusterId() ?? undefined,
+    loader: async ({ params: id }) => {
+      const [t, g] = await Promise.all([
+        this.api.get<string[]>(`/c/${id}/topics?names`).catch(() => null),
+        this.api.get<string[]>(`/c/${id}/groups?names`).catch(() => null),
+      ]);
+      return { topics: t?.length, groups: g?.length };
+    },
+  });
   protected readonly cluster = computed(() => this.api.clusters().find((c) => c.id === this.clusterId()) ?? null);
 
   protected readonly version = signal(''); // from wails.json via /api/version
-  protected readonly theme = signal<'dark' | 'light'>((localStorage.getItem('theme') as 'dark' | 'light') ?? 'dark');
+  protected readonly theme = signal<'dark' | 'light'>((localStorage.getItem('theme') as 'dark' | 'light') ?? 'light');
   protected readonly switcherOpen = signal(false);
   protected readonly mcp = signal<McpStatus | null>(null); // null: backend without MCP status
   protected readonly mcpOpen = signal(false);

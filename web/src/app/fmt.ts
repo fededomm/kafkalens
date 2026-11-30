@@ -33,6 +33,12 @@ export class BytesPipe implements PipeTransform {
   }
 }
 
+/** Splits an identifier after . - _ so a template can put <wbr> there: long names wrap at their separators. */
+@Pipe({ name: 'segs' })
+export class SegsPipe implements PipeTransform {
+  transform(name: string) { return name.split(/(?<=[._-])/); }
+}
+
 /** Badge class of a consumer group state. */
 export function stateClass(s: string) {
   return s === 'Stable' ? 'ok' : s === 'Empty' ? '' : s === 'Dead' ? 'err' : 'warn';

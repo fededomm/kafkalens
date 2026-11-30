@@ -1,14 +1,15 @@
-import { Component, computed, effect, ElementRef, inject, input, resource, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, resource, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, Confirm, GroupDetail, Toasts } from '../api';
 import { NumPipe, stateClass } from '../fmt';
 import { DateTime } from '../datetime';
 import { Icon } from '../icon';
+import { Samples, Spark } from '../spark';
 
 @Component({
   selector: 'app-group',
-  imports: [FormsModule, RouterLink, NumPipe, Icon, DateTime],
+  imports: [FormsModule, RouterLink, NumPipe, Icon, DateTime, Spark],
   template: `
 <div class="page">
   <header class="page-head">
@@ -35,7 +36,11 @@ import { Icon } from '../icon';
   @if (res.error(); as e) { <div class="alert err"><app-icon name="alert" /> {{ e.message }}</div> }
 
   <div class="grid-stats">
-    <div class="card stat"><span class="label">Total lag</span><span class="value" [class.warn]="(d()?.lag ?? 0) > 0" [class.ok]="d()?.lag === 0">{{ d()?.lag | num }}</span></div>
+    <div class="card stat"><span class="label">Total lag</span>
+      <span class="lag-line"><span class="value" [class.err]="(d()?.lag ?? 0) > 0" [class.ok]="d()?.lag === 0">{{ d()?.lag | num }}</span>
+        @if (lagTrend().change) { <span class="chg" [class.chg-up]="lagTrend().change! > 0" [class.chg-down]="lagTrend().change! < 0">{{ signed(lagTrend().change) }}</span> }
+        <app-spark [values]="lagTrend().values" [class.err]="(lagTrend().change ?? 0) > 0" title="Lag since this page was opened" />
+      </span></div>
     <div class="card stat"><span class="label">Topics</span><span class="value">{{ byTopic().length }}</span></div>
     <div class="card stat"><span class="label">Partitions</span><span class="value">{{ d()?.partitions?.length ?? '—' }}</span></div>
     <div class="card stat"><span class="label">Members</span><span class="value">{{ d()?.members?.length ?? '—' }}</span></div>
@@ -57,7 +62,7 @@ import { Icon } from '../icon';
                 <td class="num mono">{{ p.committed | num }}</td>
                 <td class="num mono">{{ p.end | num }}</td>
                 <td class="num" [class.dim]="p.lag === 0" [class.lag-on]="p.lag > 0" [class.lag-hot]="p.lag > 1000">{{ p.lag | num }}</td>
-                <td><div class="bar" [class.warn]="p.lag > 0" [title]="p.lag > 0 ? p.lag + ' behind' : 'caught up'"><i [style.width.%]="p.end > 0 && p.committed >= 0 ? (p.committed / p.end) * 100 : 100"></i></div></td>
+                <td><div class="bar" [class.err]="p.lag > 0" [title]="p.lag > 0 ? p.lag + ' behind' : 'caught up'"><i [style.width.%]="p.end > 0 && p.committed >= 0 ? (p.committed / p.end) * 100 : 100"></i></div></td>
                 <td class="mono dim">{{ p.member ?? '—' }}</td>
               </tr>
             }
@@ -168,6 +173,9 @@ import { Icon } from '../icon';
 .part { width: 90px; }
 .bar { max-width: 200px; }
 .member { max-width: 260px; }
+.lag-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.lag-line app-spark { align-self: center; }
+.chg { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .preview { display: grid; gap: 8px; }
 .preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .preview-table { max-height: 240px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -219,7 +227,18 @@ export class GroupPage {
   private previewTimer?: ReturnType<typeof setTimeout>;
   protected cls = stateClass;
 
+  private readonly samples = inject(Samples);
+  private readonly sampled = signal(0);
+  protected readonly lagTrend = computed(() => (this.sampled(), this.samples.stats(`${this.id()}/group/${this.group()}`)));
+  protected signed(n: number | null) { return n === null ? '—' : n === 0 ? '0' : (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString(); }
+
   constructor() {
+    // same key as the groups list, so the trend carries over when drilling in
+    effect(() => {
+      const g = this.d();
+      if (!g) return;
+      untracked(() => { this.samples.record(`${this.id()}/group/${this.group()}`, Math.max(g.lag, 0)); this.sampled.update((n) => n + 1); });
+    });
     effect((onCleanup) => {
       if (!this.auto()) return;
       const t = setInterval(() => this.res.reload(), 3000);

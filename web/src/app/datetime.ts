@@ -57,7 +57,7 @@ const WEEKDAYS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).to
 .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 13px; text-transform: capitalize; }
 .flip { rotate: 180deg; }
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.wd { text-align: center; font-size: 11px; color: var(--text-3); padding: 4px 0; text-transform: uppercase; }
+.wd { text-align: center; font-size: 11.5px; color: var(--text-3); padding: 4px 0; }
 .day { height: 30px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: 12.5px var(--font); cursor: pointer; }
 .day:hover { background: var(--hover); }
 .day.out { color: var(--text-3); opacity: 0.6; }

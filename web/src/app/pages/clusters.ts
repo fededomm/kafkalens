@@ -148,19 +148,19 @@ const blank = (): Cluster => ({
 `,
   styles: `
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
-.ccard { position: relative; border-top: 3px solid var(--c); transition: border-color .15s, transform .15s var(--ease), box-shadow .15s; }
-.ccard:hover { border-color: var(--border-strong); border-top-color: var(--c); transform: translateY(-1px); box-shadow: var(--shadow); }
+.ccard { position: relative; transition: border-color .15s; }
+.ccard:hover { border-color: var(--text-3); }
 .ccard-main { display: grid; gap: 10px; padding: 18px 20px; color: inherit; }
 .ccard-main:hover { text-decoration: none; }
-.cdot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); }
+.cdot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
 .brokers { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ccard-actions { position: absolute; top: 12px; right: 10px; display: flex; gap: 2px; }
 .ccard-actions .btn:last-child:hover { color: var(--err); }
 .open { font-size: 12.5px; color: var(--text-3); transition: color .15s; }
-.ccard:hover .open { color: var(--accent); }
+.ccard:hover .open { color: var(--text); }
 .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; outline-offset: 2px; }
 .swatch.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px currentColor; color: var(--text); }
-.ro { align-items: flex-start; padding: 12px; border-radius: 8px; background: var(--surface-2); line-height: 1.45; }
+.ro { align-items: flex-start; padding: 12px; border-radius: var(--radius); background: var(--surface-2); line-height: 1.45; }
 .ro input { margin-top: 2px; }
 .ro b { color: var(--text); }
 `,

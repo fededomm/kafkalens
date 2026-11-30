@@ -1,10 +1,11 @@
-import { Component, computed, ElementRef, inject, input, linkedSignal, resource, signal, viewChild, WritableSignal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, linkedSignal, resource, signal, untracked, viewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, Confirm, Favorites, Folders, Toasts, TopicRow } from '../api';
-import { NumPipe } from '../fmt';
+import { NumPipe, SegsPipe } from '../fmt';
 import { Icon } from '../icon';
 import { CreateTopicDialog } from './create-topic-dialog';
+import { SAMPLE_MS, Samples, Spark } from '../spark';
 
 type SortKey = 'name' | 'partitions' | 'replicationFactor' | 'messages';
 
@@ -13,13 +14,18 @@ const PAGE = 200;
 
 @Component({
   selector: 'app-topics',
-  imports: [FormsModule, RouterLink, NumPipe, Icon, CreateTopicDialog],
+  imports: [FormsModule, RouterLink, NumPipe, SegsPipe, Icon, CreateTopicDialog, Spark],
   template: `
 <div class="page">
   <header class="page-head">
     <div>
       <h1>Topics</h1>
-      <p class="sub">{{ visible().length | num }} of {{ (topics() ?? []).length | num }} topics</p>
+      <p class="sub figures">
+        <span><b>{{ visible().length | num }}</b> of {{ (topics() ?? []).length | num }} topics</span>
+        <span><b>{{ totals().partitions | num }}</b> partitions</span>
+        <span><b>{{ totals().messages | num: 'compact' }}</b> messages</span>
+        <span [class.bad-fig]="totals().unhealthy > 0"><b>{{ totals().unhealthy | num }}</b> unhealthy</span>
+      </p>
     </div>
     <div class="row">
       @if (selected().length) {
@@ -63,6 +69,7 @@ const PAGE = 200;
     </div>
 
     @if (res.error(); as e) { <div class="alert err m"><app-icon name="alert" /> {{ e.message }}</div> }
+    <p class="sample-note">Change, msgs / min and trend: read every 30 s since this page opened · red means behind or broken</p>
 
     <div class="table-wrap">
       <table class="t">
@@ -73,15 +80,17 @@ const PAGE = 200;
             <th class="fav"></th>
             <th class="sortable" [attr.aria-sort]="ariaSort('name')"><button type="button" (click)="sortBy('name')">Name<span class="arrow">{{ arrow('name') }}</span></button></th>
             <th class="sortable num" [attr.aria-sort]="ariaSort('partitions')"><button type="button" (click)="sortBy('partitions')">Partitions<span class="arrow">{{ arrow('partitions') }}</span></button></th>
-            <th class="sortable num" [attr.aria-sort]="ariaSort('replicationFactor')"><button type="button" (click)="sortBy('replicationFactor')">Replicas<span class="arrow">{{ arrow('replicationFactor') }}</span></button></th>
+            <th class="sortable num rf" [attr.aria-sort]="ariaSort('replicationFactor')"><button type="button" (click)="sortBy('replicationFactor')">Replicas<span class="arrow">{{ arrow('replicationFactor') }}</span></button></th>
             <th class="sortable num" [attr.aria-sort]="ariaSort('messages')"><button type="button" (click)="sortBy('messages')">Messages<span class="arrow">{{ arrow('messages') }}</span></button></th>
-            <th>Health</th>
+            <th class="num" title="Change of the message count since the previous read (every 30 s while this page is open)">Change</th>
+            <th class="num" title="Net change of the message count per minute since this page was opened (produced minus removed by retention)">Msgs / min</th>
+            <th class="trend" title="Message count since this page was opened">Trend</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           @for (t of shown(); track t.name) {
-            <tr class="clickable" (click)="open(t)">
+            <tr class="clickable" [class.bad]="!!t.error || t.underReplicated > 0" (click)="open(t)">
               <td class="sel" (click)="$event.stopPropagation()">
                 <label class="check"><input type="checkbox" [checked]="sel().has(t.name)" (change)="mark(sel, [t.name])" [disabled]="readOnly() || t.internal"
                   [attr.aria-label]="'Check ' + t.name" /></label>
@@ -91,17 +100,19 @@ const PAGE = 200;
                   [attr.aria-pressed]="fav.has(id(), t.name)" [attr.aria-label]="'Favorite ' + t.name"><app-icon name="star" /></button>
               </td>
               <td class="name">
-                <a [routerLink]="[t.name]" (click)="$event.stopPropagation()">{{ t.name }}</a>
+                <a [routerLink]="[t.name]" (click)="$event.stopPropagation()">@for (s of t.name | segs; track $index) {{{ s }}<wbr />}</a>
                 @if (t.internal) { <span class="badge sm-badge">internal</span> }
+                <!-- health shows only when something is wrong: colour marks the exception -->
+                @if (t.error) { <span class="badge err sm-badge" [title]="t.error">Error</span> }
+                @else if (t.underReplicated) { <span class="badge err sm-badge">{{ t.underReplicated }} under-replicated</span> }
               </td>
               <td class="num">{{ t.partitions | num }}</td>
-              <td class="num">{{ t.replicationFactor | num }}</td>
+              <td class="num rf">{{ t.replicationFactor | num }}</td>
               <td class="num" [title]="t.messages | num">{{ t.messages | num: 'compact' }}</td>
-              <td>
-                @if (t.error) { <span class="badge err" [title]="t.error">Error</span> }
-                @else if (t.underReplicated) { <span class="badge warn"><span class="dot"></span>{{ t.underReplicated }} under-replicated</span> }
-                @else { <span class="healthy"><span class="dot"></span>Healthy</span> }
-              </td>
+              @let tr = trend(t.name);
+              <td class="num" [class.chg-flat]="!tr.change">{{ signed(tr.change) }}</td>
+              <td class="num" [class.chg-flat]="!tr.perMin || !round(tr.perMin)">{{ tr.perMin === null ? '—' : signed(round(tr.perMin)) }}</td>
+              <td class="trend"><app-spark [values]="tr.values" [class.err]="!!t.error || t.underReplicated > 0" /></td>
               <td class="acts">
                 <button class="btn ghost icon sm row-act" [class.on]="inAnyFolder(t.name)" (click)="$event.stopPropagation(); openFolders(t)"
                   title="Folders" [attr.aria-label]="'Folders of ' + t.name"><app-icon name="folder" /></button>
@@ -111,13 +122,13 @@ const PAGE = 200;
             </tr>
           } @empty {
             @if (res.isLoading() && !topics()) {
-              @for (i of [1, 2, 3, 4, 5]; track i) { <tr><td colspan="8"><div class="skeleton"></div></td></tr> }
+              @for (i of [1, 2, 3, 4, 5]; track i) { <tr><td colspan="10"><div class="skeleton"></div></td></tr> }
             } @else {
-              <tr><td colspan="8"><div class="empty"><app-icon name="inbox" /><strong>No topics</strong><span>Nothing matches the current filter.</span></div></td></tr>
+              <tr><td colspan="10"><div class="empty"><app-icon name="inbox" /><strong>No topics</strong><span>Nothing matches the current filter.</span></div></td></tr>
             }
           }
           @if (shown().length < visible().length) {
-            <tr class="more"><td colspan="8">
+            <tr class="more"><td colspan="10">
               <button class="btn ghost sm" (click)="limit.set(limit() + PAGE * 5)">
                 Show more <span class="dim">({{ shown().length | num }} of {{ visible().length | num }})</span>
               </button>
@@ -222,11 +233,18 @@ const PAGE = 200;
 `,
   styles: `
 .grow { flex: 1; max-width: 420px; }
+.figures { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.figures b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.figures .bad-fig, .figures .bad-fig b { color: var(--err); }
+.sample-note { margin: 0; padding: 8px 16px; font-size: 12px; color: var(--text-2); border-bottom: 1px solid var(--border-faint); }
+
+/* figures take only their width, so the name column gets all the slack and wraps only when it must */
+.t th.num, .t td.num, .t .trend { width: 1%; white-space: nowrap; }
+/* narrow windows: replicas give way and the trend line narrows, change and trend stay */
+@media (max-width: 1240px) { .rf { display: none; } .trend { --spark-w: 52px; } }
 .sm-badge { margin-left: 8px; height: 18px; font-size: 10.5px; }
 .acts, .fav, .sel { width: 1%; white-space: nowrap; } /* row actions side by side: stacked they doubled every row's height */
 td.fav, .sel { padding-right: 0; }
-.healthy { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
-.healthy .dot { color: var(--ok); }
 .more td { text-align: center; padding: 10px; }
 .toggles { gap: 18px; }
 .folder-sel { width: auto; max-width: 200px; }
@@ -327,6 +345,41 @@ export class TopicsPage {
   protected readonly limit = linkedSignal(() => (this.id(), this.q(), this.folder(), this.favOnly(), this.showInternal(), this.sort(), PAGE));
   protected readonly shown = computed(() => this.visible().slice(0, this.limit()));
   protected readonly PAGE = PAGE;
+
+  private readonly samples = inject(Samples);
+  private readonly sampled = signal(0);
+  protected readonly totals = computed(() => {
+    const ts = (this.topics() ?? []).filter((t) => this.showInternal() || !t.internal);
+    return {
+      partitions: ts.reduce((s, t) => s + t.partitions, 0),
+      messages: ts.reduce((s, t) => s + Math.max(t.messages, 0), 0),
+      unhealthy: ts.filter((t) => t.error || t.underReplicated > 0).length,
+    };
+  });
+
+  constructor() {
+    // every read of the list is a sample for the change and trend columns
+    effect(() => {
+      const ts = this.topics();
+      if (!ts) return;
+      untracked(() => {
+        for (const t of ts) if (t.messages >= 0) this.samples.record(`${this.id()}/topic/${t.name}`, t.messages);
+        this.sampled.update((n) => n + 1);
+      });
+    });
+    effect((onCleanup) => {
+      this.id();
+      const timer = setInterval(() => document.visibilityState === 'visible' && !this.res.isLoading() && this.res.reload(), SAMPLE_MS);
+      onCleanup(() => clearInterval(timer));
+    });
+  }
+
+  protected trend(name: string) {
+    this.sampled();
+    return this.samples.stats(`${this.id()}/topic/${name}`);
+  }
+  protected signed(n: number | null) { return n === null ? '—' : n === 0 ? '0' : (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString(); }
+  protected round(n: number) { return Math.round(n); }
 
   sortBy(key: SortKey) {
     this.sort.update((s) => ({ key, dir: s.key === key ? (-s.dir as 1 | -1) : key === 'name' ? 1 : -1 }));

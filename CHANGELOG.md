@@ -3,6 +3,35 @@
 All notable changes to KafkaLens are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-11-30
+
+### Changed
+
+- **New look.** The navy and teal theme with rounded cards is replaced by a light, ink-on-paper design: near-white ground, white sheets edged by thin rules, corners of 4 px at most, sentence-case headers instead of small uppercase labels, ink buttons. The sidebar is dark in both themes. The fonts stay Inter and JetBrains Mono.
+- **Light theme by default.** A new install opens in the light theme. The dark theme, now on warm blacks instead of navy, is still one click away in the sidebar; a theme already chosen in the browser is kept.
+- **Colour only for what needs attention.** Red means behind or broken (consumer lag, under-replicated or offline partitions, errors) and green means healthy or catching up. A healthy topic no longer shows a "Healthy" label: an errored or under-replicated topic gets a red badge after its name and a tinted row.
+- **Topic and group names in monospace.** Long names wrap after a `.`, `-` or `_`, never in the middle of a word.
+- The cluster colour is a dot next to the cluster name in the sidebar and on the Clusters page, instead of a coloured edge.
+- The topic and consumer group counts are shown next to **Topics** and **Consumer groups** in the sidebar.
+- On the Overview and on a consumer group page the figures sit in one ruled strip instead of separate cards.
+
+### Added
+
+- **Change and trend columns.** Topics shows, per topic, the change of the message count since the previous read, the net change per minute and a small trend line; Consumer groups shows the change and trend of the lag, and a group's page shows them next to the total lag. Growing lag is red, shrinking lag is green. KafkaLens keeps no history: the lists are read every 30 seconds while the page is open (every 5 seconds with auto-refresh on Consumer groups) and the trend starts when the page is opened, as a note above each table says. Until two reads exist the column says "collecting…".
+
+## [0.7.4] - 2026-11-30
+
+### Added
+
+- **Preview of an offset reset.** The **Reset offsets** dialog lists, per partition, the committed offset now, the offset after the reset and the lag that follows, with the total lag after the reset. The preview comes from the server, which computes the same offsets the reset would commit without committing them (`dryRun` on the reset endpoint), so it also works while consumers are connected; the reset itself stays disabled until they are stopped. The button names the action ("Reset 6 partitions to earliest") and the confirmation reports what moved and the resulting lag.
+- **Delete a consumer group by typing its name**, as for topics. The confirmation explains that a consumer joining again with the same group ID starts from its `auto.offset.reset` position.
+
+### Fixed
+
+- **Pages no longer spill out of the window.** At common widths the Consumer groups header actions (Refresh, the state filter) and the Coordinator column, and the **Create topic** button at 1100 px, were cut off at the right edge. Tables now scroll inside their card, long topic and group names wrap, and long topic names in the Consumer groups list are cut with an ellipsis (the full name shows on hover).
+- **The topics list is about half as tall.** The folder and delete buttons of a row sat on top of each other and doubled every row's height; about 14 topics now fit where 9 did at 1440 x 900. Names are drawn in the text colour instead of all in the accent colour.
+- The confirm buttons of destructive actions are readable in the dark theme (the white text on light red was 2.8:1).
+
 ## [0.7.3] - 2026-11-26
 
 ### Added
@@ -137,6 +166,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **Faster topic list on large clusters.** The list now renders 200 rows at a time, with a **Show more** button at the bottom. Toggling filters on a cluster with 10,000 topics went from about 2 s to about 50 ms, and the time no longer grows with the number of topics. Search, filters, sorting and the topic count still cover every topic.
 
+[0.8.0]: https://github.com/fededomm/kafkalens/compare/v0.7.4...v0.8.0
+[0.7.4]: https://github.com/fededomm/kafkalens/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/fededomm/kafkalens/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/fededomm/kafkalens/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/fededomm/kafkalens/compare/v0.7.0...v0.7.1

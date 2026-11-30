@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T16:18:24+00:00",
+  "title": "Design System: KafkaLens",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(25% 0.003 260)",
+          "oklch(35% 0.004 260)",
+          "oklch(48% 0.005 260)",
+          "oklch(60% 0.005 260)",
+          "oklch(72% 0.004 260)",
+          "oklch(85% 0.003 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "ink-raised": {
+        "role": "primary",
+        "displayName": "Raised Ink",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(25% 0.003 260)",
+          "oklch(35% 0.004 260)",
+          "oklch(48% 0.005 260)",
+          "oklch(60% 0.005 260)",
+          "oklch(72% 0.004 260)",
+          "oklch(85% 0.003 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "oklch(15% 0.002 100)",
+          "oklch(25% 0.003 100)",
+          "oklch(35% 0.004 100)",
+          "oklch(48% 0.005 100)",
+          "oklch(60% 0.005 100)",
+          "oklch(72% 0.004 100)",
+          "oklch(85% 0.003 100)",
+          "oklch(95% 0.002 100)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "tonalRamp": [
+          "oklch(15% 0.002 100)",
+          "oklch(25% 0.003 100)",
+          "oklch(35% 0.004 100)",
+          "oklch(48% 0.005 100)",
+          "oklch(60% 0.005 100)",
+          "oklch(72% 0.004 100)",
+          "oklch(85% 0.003 100)",
+          "oklch(95% 0.002 100)"
+        ]
+      },
+      "sheet-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Sheet",
+        "tonalRamp": [
+          "oklch(15% 0.002 100)",
+          "oklch(25% 0.003 100)",
+          "oklch(35% 0.004 100)",
+          "oklch(48% 0.005 100)",
+          "oklch(60% 0.005 100)",
+          "oklch(72% 0.004 100)",
+          "oklch(85% 0.003 100)",
+          "oklch(95% 0.002 100)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "tonalRamp": [
+          "oklch(15% 0.002 100)",
+          "oklch(25% 0.003 100)",
+          "oklch(35% 0.004 100)",
+          "oklch(48% 0.005 100)",
+          "oklch(60% 0.005 100)",
+          "oklch(72% 0.004 100)",
+          "oklch(85% 0.003 100)",
+          "oklch(95% 0.002 100)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Text",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(25% 0.003 260)",
+          "oklch(35% 0.004 260)",
+          "oklch(48% 0.005 260)",
+          "oklch(60% 0.005 260)",
+          "oklch(72% 0.004 260)",
+          "oklch(85% 0.003 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "sidebar-ink": {
+        "role": "neutral",
+        "displayName": "Sidebar Ink",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(25% 0.003 260)",
+          "oklch(35% 0.004 260)",
+          "oklch(48% 0.005 260)",
+          "oklch(60% 0.005 260)",
+          "oklch(72% 0.004 260)",
+          "oklch(85% 0.003 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "Dark Paper (warm ink)",
+        "tonalRamp": [
+          "oklch(15% 0.002 70)",
+          "oklch(25% 0.003 70)",
+          "oklch(35% 0.004 70)",
+          "oklch(48% 0.005 70)",
+          "oklch(60% 0.005 70)",
+          "oklch(72% 0.004 70)",
+          "oklch(85% 0.003 70)",
+          "oklch(95% 0.002 70)"
+        ]
+      },
+      "healthy-green": {
+        "role": "tertiary",
+        "displayName": "Healthy Green",
+        "tonalRamp": [
+          "oklch(15% 0.043 155)",
+          "oklch(25% 0.065 155)",
+          "oklch(35% 0.087 155)",
+          "oklch(48% 0.115 155)",
+          "oklch(60% 0.119 155)",
+          "oklch(72% 0.093 155)",
+          "oklch(85% 0.065 155)",
+          "oklch(95% 0.043 155)"
+        ]
+      },
+      "behind-red": {
+        "role": "tertiary",
+        "displayName": "Behind Red",
+        "tonalRamp": [
+          "oklch(15% 0.06 27)",
+          "oklch(25% 0.09 27)",
+          "oklch(35% 0.12 27)",
+          "oklch(48% 0.159 27)",
+          "oklch(60% 0.165 27)",
+          "oklch(72% 0.129 27)",
+          "oklch(85% 0.09 27)",
+          "oklch(95% 0.06 27)"
+        ]
+      },
+      "caution-amber": {
+        "role": "tertiary",
+        "displayName": "Caution Amber",
+        "tonalRamp": [
+          "oklch(15% 0.047 70)",
+          "oklch(25% 0.07 70)",
+          "oklch(35% 0.093 70)",
+          "oklch(48% 0.124 70)",
+          "oklch(60% 0.128 70)",
+          "oklch(72% 0.1 70)",
+          "oklch(85% 0.07 70)",
+          "oklch(95% 0.047 70)"
+        ]
+      },
+      "info-blue": {
+        "role": "tertiary",
+        "displayName": "Info Blue",
+        "tonalRamp": [
+          "oklch(15% 0.047 260)",
+          "oklch(25% 0.07 260)",
+          "oklch(35% 0.093 260)",
+          "oklch(48% 0.124 260)",
+          "oklch(60% 0.128 260)",
+          "oklch(72% 0.1 260)",
+          "oklch(85% 0.07 260)",
+          "oklch(95% 0.047 260)"
+        ]
+      },
+      "sidebar-menu": {
+        "role": "neutral",
+        "displayName": "Sidebar Menu",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(25% 0.003 260)",
+          "oklch(35% 0.004 260)",
+          "oklch(48% 0.005 260)",
+          "oklch(60% 0.005 260)",
+          "oklch(72% 0.004 260)",
+          "oklch(85% 0.003 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog and section h2."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Values in the ruled figures strip."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and sub-lines."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Table cells, tabular numerals."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case column headers, field labels, sample notes."
+      },
+      "identifier": {
+        "displayName": "Identifier",
+        "purpose": "Topic and group names in tables, with <wbr> soft breaks."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Payloads, JSON, textareas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 16px 40px -16px rgb(17 19 21 / 0.28), 0 1px 3px rgb(17 19 21 / 0.08)",
+        "purpose": "Dialogs, toasts, cluster menu only."
+      },
+      {
+        "name": "overlay-dark",
+        "value": "0 16px 40px -16px rgb(0 0 0 / 0.7), 0 1px 3px rgb(0 0 0 / 0.4)",
+        "purpose": "Overlay shadow in the dark theme."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "State transitions (150ms) and dialog/toast pop (180ms)."
+      },
+      {
+        "name": "sample-interval",
+        "value": "30s",
+        "purpose": "List pages re-read counts to feed change and trend columns (5s with auto-refresh); 10 min window."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-columns",
+        "value": "1240px",
+        "purpose": "Hide Replicas (topics) / Coordinator (groups); trend line shrinks to 52px (topics) / 56px (groups)."
+      },
+      {
+        "name": "sidebar-row",
+        "value": "860px",
+        "purpose": "Sidebar becomes a top row."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink fill; one per page head.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Create topic</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:var(--radius,4px);border:1px solid var(--border-strong,#d1d1cb);background:var(--surface,#fff);color:var(--text,#111315);font:500 13px 'Inter Variable',system-ui,sans-serif;cursor:pointer;transition:background .15s cubic-bezier(.2,.8,.2,1)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--accent,#111315);outline-offset:2px}.ds-btn-primary{background:var(--accent,#111315);border-color:var(--accent,#111315);color:var(--accent-ink,#fff);font-weight:600}.ds-btn-primary:hover{background:var(--accent-strong,#2c2f34);border-color:var(--accent-strong,#2c2f34)}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "White sheet button with strong rule.",
+      "html": "<button class=\"ds-btn-default\">Refresh</button>",
+      "css": ".ds-btn-default{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:4px;border:1px solid var(--border-strong,#d1d1cb);background:var(--surface,#fff);color:var(--text,#111315);font:500 13px 'Inter Variable',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-default:hover{background:var(--hover,#ececE8)}.ds-btn-default:focus-visible{outline:2px solid var(--accent,#111315);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Red text, red-tinted border; destructive actions.",
+      "html": "<button class=\"ds-btn-danger\">Delete messages (3)</button>",
+      "css": ".ds-btn-danger{height:32px;padding:0 13px;border-radius:4px;border:1px solid color-mix(in srgb,var(--err,#c9302c) 40%,var(--border,#e4e4e0));background:transparent;color:var(--err,#c9302c);font:500 13px 'Inter Variable',system-ui,sans-serif;cursor:pointer}.ds-btn-danger:hover{background:var(--err-soft,rgb(201 48 44 / .07))}.ds-btn-danger:focus-visible{outline:2px solid var(--accent,#111315);outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "32px field; ink border and 1px ring on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Filter by group or topic…\">",
+      "css": ".ds-input{height:32px;padding:0 10px;border-radius:4px;border:1px solid var(--border-strong,#d1d1cb);background:var(--bg-elev,#fff);color:var(--text,#111315);font:13px 'Inter Variable',system-ui,sans-serif;width:280px;transition:border-color .15s,box-shadow .15s}.ds-input::placeholder{color:var(--text-3,#686c73)}.ds-input:hover{border-color:var(--text-3,#686c73)}.ds-input:focus{outline:none;border-color:var(--accent,#111315);box-shadow:0 0 0 1px var(--accent,#111315)}"
+    },
+    {
+      "name": "Sidebar Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Ink sidebar with cluster dot, nav and counts.",
+      "html": "<nav class=\"ds-side\"><div class=\"ds-switch\"><span class=\"ds-cdot\"></span>dev</div><a>Overview</a><a class=\"on\">Topics<span>52</span></a><a>Consumer groups<span>14</span></a></nav>",
+      "css": ".ds-side{width:228px;display:grid;gap:2px;padding:16px 12px;background:#111315;font:500 13.5px 'Inter Variable',system-ui,sans-serif}.ds-switch{display:flex;align-items:center;gap:9px;padding:8px 10px;margin-bottom:12px;border:1px solid #2c2f34;border-radius:4px;color:#e4e4e0;font-weight:600}.ds-cdot{width:9px;height:9px;border-radius:50%;background:#facc15}.ds-side a{display:flex;padding:7px 10px;border-radius:4px;color:#a2a5aa;cursor:pointer}.ds-side a span{margin-left:auto;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;color:#a2a5aa}.ds-side a:hover{background:#24272b;color:#e4e4e0}.ds-side a.on{background:#24272b;color:#fff;font-weight:600}"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-healthy",
+      "description": "Soft-fill status badges; green healthy, red behind.",
+      "html": "<span class=\"ds-badge ok\"><i></i>Stable</span> <span class=\"ds-badge err\"><i></i>2 under-replicated</span> <span class=\"ds-badge\">internal</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:3px;font:500 11.5px 'Inter Variable',system-ui,sans-serif;background:var(--surface-2,#f2f2ef);color:var(--text-2,#4f535a);border:1px solid var(--border,#e4e4e0)}.ds-badge i{width:8px;height:8px;border-radius:50%;background:currentColor}.ds-badge.ok{background:rgb(26 127 75 / .09);color:#1a7f4b;border-color:transparent}.ds-badge.err{background:rgb(201 48 44 / .07);color:#c9302c;border-color:transparent}.ds-badge:not(.ok):not(.err) i{display:none}"
+    },
+    {
+      "name": "Listing Table with Change and Trend",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "The signature: white ruled sheet, sample note, mono names with a red badge only when unhealthy, shrink-wrapped numeric/change/trend columns, sparkline (red stays red when flat), unhealthy row tint.",
+      "html": "<div class=\"ds-sheet\"><p class=\"ds-note\">Change and trend of the lag: read every 30 s since this page opened · red growing, green shrinking</p><table><thead><tr><th>Group</th><th class=\"n\">Lag</th><th class=\"n\">Change</th><th>Trend</th></tr></thead><tbody><tr class=\"bad\"><td class=\"nm\">orders.<wbr>billing-<wbr>consumer<span class=\"ds-bad\">Error</span></td><td class=\"n\">1,204</td><td class=\"n up\">+312</td><td><svg viewBox=\"0 0 96 20\" preserveAspectRatio=\"none\"><polyline class=\"bad\" points=\"0,17 24,15 48,12 72,8 96,3\"/></svg></td></tr><tr><td class=\"nm\">audit-<wbr>log-<wbr>sink</td><td class=\"n\">40</td><td class=\"n down\">−88</td><td><svg viewBox=\"0 0 96 20\" preserveAspectRatio=\"none\"><polyline points=\"0,3 32,6 64,11 96,16\"/></svg></td></tr><tr><td class=\"nm\">search-<wbr>indexer</td><td class=\"n\">0</td><td class=\"n flat\">0</td><td><svg viewBox=\"0 0 96 20\" preserveAspectRatio=\"none\"><polyline class=\"flat\" points=\"0,17 96,17\"/></svg></td></tr></tbody></table></div>",
+      "css": ".ds-sheet{background:var(--surface,#fff);border:1px solid var(--border,#e4e4e0);border-radius:4px;font:13px 'Inter Variable',system-ui,sans-serif;color:var(--text,#111315)}.ds-note{margin:0;padding:8px 16px;font-size:12px;color:var(--text-2,#4f535a);border-bottom:1px solid var(--border-faint,#efefeb)}.ds-sheet table{width:100%;border-collapse:collapse}.ds-sheet th{text-align:left;font-size:12px;font-weight:500;color:var(--text-2,#4f535a);padding:9px 14px;border-bottom:1px solid var(--border,#e4e4e0)}.ds-sheet td{padding:8px 14px;border-bottom:1px solid var(--border-faint,#efefeb)}.ds-sheet tr:last-child td{border-bottom:0}.ds-sheet tbody tr:hover{background:var(--surface-2,#f2f2ef)}.ds-sheet .n{text-align:right;font-variant-numeric:tabular-nums}.ds-sheet .nm{font:500 12px 'JetBrains Mono Variable',ui-monospace,monospace}.ds-sheet .up{color:var(--err,#c9302c)}.ds-sheet .down{color:var(--ok,#1a7f4b)}.ds-sheet .flat{color:var(--text-3,#686c73)}.ds-sheet svg{width:96px;height:20px}.ds-sheet polyline{fill:none;stroke:var(--text-2,#4f535a);stroke-width:1.4;vector-effect:non-scaling-stroke}.ds-sheet polyline.bad{stroke:var(--err,#c9302c)}.ds-sheet polyline.flat{stroke:var(--border-strong,#d1d1cb)}.ds-sheet .n,.ds-sheet th:not(:first-child),.ds-sheet td:not(:first-child){width:1%;white-space:nowrap}.ds-sheet tr.bad td{background:var(--err-soft,rgb(201 48 44 / .07))}.ds-bad{display:inline-flex;align-items:center;margin-left:8px;height:18px;padding:0 7px;border-radius:3px;font:500 10.5px 'Inter Variable',system-ui,sans-serif;background:rgb(201 48 44 / .07);color:#c9302c}"
+    },
+    {
+      "name": "Figures Strip",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "One ruled band of figures, not floating stat cards.",
+      "html": "<div class=\"ds-figs\"><div><span>Topics</span><b>52</b></div><div><span>Partitions</span><b>318</b></div><div><span>Under-replicated</span><b class=\"err\">2</b></div></div>",
+      "css": ".ds-figs{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:1px;background:var(--border,#e4e4e0);border:1px solid var(--border,#e4e4e0);border-radius:4px;overflow:hidden;font-family:'Inter Variable',system-ui,sans-serif}.ds-figs div{display:grid;gap:2px;padding:12px 16px;background:var(--surface,#fff)}.ds-figs span{font-size:12.5px;font-weight:500;color:var(--text-2,#4f535a)}.ds-figs b{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text,#111315)}.ds-figs b.err{color:var(--err,#c9302c)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Market Tables",
+    "overview": "KafkaLens reads like a market listing printed on paper. Every count on a list page carries its direction: the number, its change since the previous read, its recent trend. The ground is near-white paper; content sits on white sheets edged by hairline rules, never on floating cards. Ink, the same colour as the text, draws primary actions, focus, selection and the sidebar; there is no brand hue competing with the data.\n\nColour is semantic and scarce. Green means healthy or catching up; red means behind or broken. Neither ever means \"up\" or \"down\": a message count that grows is neutral grey, lag that grows is red. Density is high and calm: 13px tables, tabular numerals, sentence-case headers, identifiers in JetBrains Mono that wrap at their own separators.\n\nThe dark theme keeps the same grammar on warm ink (brown-black #171614), not navy. The system refuses the category's dark navy dashboard of rounded cards, teal accent and uppercase micro-labels.",
+    "keyCharacteristics": [
+      "Paper ground, white sheets, 1px rules; radius 4px at most.",
+      "Ink is the accent: primary buttons, focus rings, active tab, sidebar.",
+      "Change and trend columns, sampled honestly in the browser and labelled as such.",
+      "Green = healthy / catching up, red = behind / broken, grey = neither.",
+      "Tabular numerals everywhere; identifiers in mono with soft breaks.",
+      "Light by default; warm-ink dark theme with identical structure."
+    ],
+    "rules": [
+      {
+        "name": "The Ink Accent Rule",
+        "body": "There is no brand hue. Anything that would be \"accent coloured\" is drawn in ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning Not Direction Rule",
+        "body": "Green is healthy or catching up, red is behind or broken. A rising number is never green for rising; a falling number is never red for falling. Message-count change stays grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cluster Dot Rule",
+        "body": "A cluster's own colour lives only as a 9px dot (switcher, menu, cluster list). It never tints the shell, buttons or headers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Headers, labels, tabs and buttons are sentence case. No uppercase, no letter-spaced micro-labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number is set in tabular numerals and right-aligned in tables.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Break Rule",
+        "body": "Identifiers are split at `.`, `-`, `_` with `<wbr>` so long names wrap at their separators, never mid-word, and never truncate in the name column.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheets Not Cards Rule",
+        "body": "Content sits in edged sheets that touch the page grid; nothing at rest has a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The 4px Cap Rule",
+        "body": "No surface or control is rounder than 4px.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** draw primary actions, focus and selection in ink (#111315 light, #ecebe7 dark).",
+      "**Do** use green only for healthy or catching up and red only for behind or broken.",
+      "**Do** label any sampled change or trend with how and since when it was sampled.",
+      "**Do** set identifiers in JetBrains Mono with `<wbr>` breaks at `.`, `-`, `_`.",
+      "**Do** keep every radius at 4px or less and every edge a 1px rule.",
+      "**Do** keep the sidebar ink in both themes and the dark theme on warm blacks."
+    ],
+    "donts": [
+      "**Don't** use green and red for up and down; a growing message count is grey.",
+      "**Don't** invent history: no trend before two real samples.",
+      "**Don't** float content on shadowed cards; shadows are for overlays only.",
+      "**Don't** use uppercase or letter-spaced labels, or a teal or navy brand accent.",
+      "**Don't** spread a cluster's colour beyond its dot."
+    ]
+  }
+}

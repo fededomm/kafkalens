@@ -35,8 +35,8 @@
     @if (clusterId(); as id) {
       <nav class="nav">
         <a [routerLink]="['/c', id, 'overview']" routerLinkActive="on" ariaCurrentWhenActive="page"><app-icon name="overview" /> Overview</a>
-        <a [routerLink]="['/c', id, 'topics']" routerLinkActive="on" ariaCurrentWhenActive="page"><app-icon name="topics" /> Topics</a>
-        <a [routerLink]="['/c', id, 'groups']" routerLinkActive="on" ariaCurrentWhenActive="page"><app-icon name="groups" /> Consumer groups</a>
+        <a [routerLink]="['/c', id, 'topics']" routerLinkActive="on" ariaCurrentWhenActive="page"><app-icon name="topics" /> Topics<span class="ncount">{{ navCounts.value()?.topics }}</span></a>
+        <a [routerLink]="['/c', id, 'groups']" routerLinkActive="on" ariaCurrentWhenActive="page"><app-icon name="groups" /> Consumer groups<span class="ncount">{{ navCounts.value()?.groups }}</span></a>
       </nav>
     }
 
