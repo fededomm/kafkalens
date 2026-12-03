@@ -3,6 +3,13 @@
 All notable changes to KafkaLens are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.8.1] - 2026-12-03
+
+### Fixed
+
+- **The cluster menu in the sidebar is readable again.** Since the sidebar got narrower in 0.8.0, the cluster name and the first broker shared one line: names were cut after a few characters and broker addresses with a `-` wrapped, giving rows of different heights. The broker now sits under the name, and both end with an ellipsis when too long.
+- The **Copy Claude Code command** button in the MCP panel no longer spills out of the sidebar: it takes the full width and its label wraps.
+
 ## [0.8.0] - 2026-11-30
 
 ### Changed
@@ -166,6 +173,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **Faster topic list on large clusters.** The list now renders 200 rows at a time, with a **Show more** button at the bottom. Toggling filters on a cluster with 10,000 topics went from about 2 s to about 50 ms, and the time no longer grows with the number of topics. Search, filters, sorting and the topic count still cover every topic.
 
+[0.8.1]: https://github.com/fededomm/kafkalens/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/fededomm/kafkalens/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/fededomm/kafkalens/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/fededomm/kafkalens/compare/v0.7.2...v0.7.3
