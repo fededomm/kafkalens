@@ -29,7 +29,9 @@
 }
 .menu a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--radius-sm); color: var(--side-text); font-size: 13px; text-decoration: none; }
 .menu a:hover, .menu a.on { background: var(--side-hover); }
-.menu a .mono { font-size: 11px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+/* name over broker: the 228px sidebar has no room for both on one line */
+.citem { flex: 1; min-width: 0; display: grid; }
+.menu a .mono { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .manage { border-top: 1px solid var(--side-border); border-radius: 0; margin-top: 4px; color: var(--side-text-2); }
 
 .nav { display: grid; gap: 2px; }

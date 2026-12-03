@@ -21,8 +21,10 @@
           @for (c of api.clusters(); track c.id) {
             <a [routerLink]="['/c', c.id]" (click)="switcherOpen.set(false)" [class.on]="c.id === clusterId()">
               <span class="cdot" [style.background]="c.color || 'var(--accent)'"></span>
-              <span class="cname">{{ c.name }}</span>
-              <span class="dim mono">{{ c.brokers[0] }}</span>
+              <span class="citem">
+                <span class="cname">{{ c.name }}</span>
+                <span class="dim mono">{{ c.brokers[0] }}</span>
+              </span>
             </a>
           }
           <a routerLink="/" (click)="switcherOpen.set(false)" class="manage">
